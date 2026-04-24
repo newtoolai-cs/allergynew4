@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allergy Symptom Check · Observatory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Deep space palette */
+    --void: #05060F;
+    --deep: #0A0E1F;
+    --midnight: #10152B;
+    --nebula: #1A1F3D;
+    --surface: #161B33;
+    --surface-2: #1E2444;
+
+    /* Accents */
+    --plasma: #7B61FF;       /* purple plasma */
+    --plasma-dim: #5B45C9;
+    --cyan: #42E8E0;         /* bright cyan */
+    --cyan-dim: #2AB5AE;
+    --solar: #FFB547;        /* solar amber */
+    --rose: #FF6B9D;         /* pink supernova */
+    --mint: #6EE7B7;         /* green signal */
+    --crimson: #FF5E5B;      /* red alert */
+
+    /* Text */
+    --star: #F5F7FF;
+    --dust: #B8C0E0;
+    --dust-dim: #7680A8;
+    --grid: rgba(123,97,255,0.10);
+    --line: rgba(184,192,224,0.12);
+    --line-strong: rgba(184,192,224,0.22);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: var(--void);
+    color: var(--star);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Cosmic background behind phone */
+  body::before{
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(123,97,255,0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 80%, rgba(66,232,224,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 10%, rgba(255,107,157,0.08) 0%, transparent 40%),
+      var(--void);
+    pointer-events: none;
+  }
+  body::after{
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 80% 70%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 40% 90%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 25% 60%, rgba(255,255,255,0.5), transparent);
+    pointer-events: none;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity: 0.6; }
+    50%{ opacity: 1; }
+  }
+
+  .phone{
+    width: 390px;
+    height: 844px;
+    max-height: 100vh;
+    background: var(--deep);
+    border-radius: 42px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 60px 120px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(123,97,255,0.25),
+      0 0 80px rgba(123,97,255,0.15),
+      inset 0 0 0 4px #000;
+  }
+
+  .screen{
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    background:
+      linear-gradient(180deg, var(--deep) 0%, var(--midnight) 50%, var(--deep) 100%);
+  }
+
+  /* Starfield inside phone */
+  .screen::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(2px 2px at 85% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 50% 75%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1px 1px at 20% 85%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 90%, rgba(66,232,224,0.9), transparent),
+      radial-gradient(1px 1px at 5% 60%, rgba(255,181,71,0.9), transparent),
+      radial-gradient(1px 1px at 55% 35%, rgba(255,107,157,0.8), transparent);
+    background-size: 400px 700px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.8;
+  }
+  /* Faint grid overlay */
+  .screen::after{
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .view{
+    position: absolute;
+    inset: 0;
+    padding: 20px 22px 100px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+    z-index: 2;
+  }
+  #view-result{ padding: 18px 20px 20px; }
+  .view.active{ opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  .view-scroll{
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    padding-bottom: 10px;
+  }
+  .view-scroll::-webkit-scrollbar{ display: none; }
+
+  /* ========== ORBIT / DECOR ========== */
+  .orbit-ring{
+    position: absolute;
+    top: 70px;
+    right: -100px;
+    width: 260px;
+    height: 260px;
+    border: 1px solid rgba(123,97,255,0.35);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: orbit-rotate 40s linear infinite;
+  }
+  .orbit-ring::before{
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--cyan), 0 0 24px rgba(66,232,224,0.4);
+    transform: translateY(-50%);
+  }
+  @keyframes orbit-rotate{
+    to{ transform: rotate(360deg); }
+  }
+
+  .orbit-ring-2{
+    position: absolute;
+    top: 40px;
+    right: -130px;
+    width: 320px;
+    height: 320px;
+    border: 1px dashed rgba(66,232,224,0.2);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: orbit-rotate 60s linear infinite reverse;
+  }
+  .orbit-ring-2::before{
+    content: '';
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 6px;
+    height: 6px;
+    background: var(--rose);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--rose);
+  }
+
+  .nebula-glow{
+    position: absolute;
+    bottom: 160px;
+    left: -80px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(123,97,255,0.4) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    animation: nebula-pulse 8s ease-in-out infinite;
+    filter: blur(20px);
+  }
+  @keyframes nebula-pulse{
+    0%,100%{ opacity: 0.5; transform: scale(1); }
+    50%{ opacity: 0.8; transform: scale(1.15); }
+  }
+
+  .constellation{
+    position: absolute;
+    top: 200px;
+    right: 24px;
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.9;
+  }
+  .constellation circle{
+    fill: var(--star);
+    animation: star-pulse 3s ease-in-out infinite;
+  }
+  .constellation circle:nth-child(2){ animation-delay: .5s; fill: var(--solar); }
+  .constellation circle:nth-child(3){ animation-delay: 1s; fill: var(--cyan); }
+  .constellation circle:nth-child(4){ animation-delay: 1.5s; fill: var(--rose); }
+  @keyframes star-pulse{
+    0%,100%{ opacity: 0.5; r: 2; }
+    50%{ opacity: 1; r: 3; }
+  }
+  .constellation line{
+    stroke: rgba(184,192,224,0.3);
+    stroke-width: 0.5;
+    stroke-dasharray: 2 2;
+  }
+
+  .fade-up{
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fade-up-anim .8s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes fade-up-anim{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+  .d1{ animation-delay: .05s; }
+  .d2{ animation-delay: .15s; }
+  .d3{ animation-delay: .25s; }
+  .d4{ animation-delay: .35s; }
+  .d5{ animation-delay: .45s; }
+  .d6{ animation-delay: .55s; }
+
+  /* ========== TOP HUD ========== */
+  .hud{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 3;
+  }
+  .hud-id{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-id::before{
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--cyan);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity: 1; }
+    50%{ opacity: 0.4; }
+  }
+  .hud-coord{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--dust-dim);
+    text-transform: uppercase;
+  }
+
+  /* ========== HERO ========== */
+  .mission-tag{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dust);
+    margin-bottom: 12px;
+    background: rgba(123,97,255,0.08);
+    position: relative;
+    z-index: 2;
+  }
+  .mission-tag-dot{
+    width: 6px; height: 6px;
+    background: var(--solar);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--solar);
+  }
+
+  .hero-title{
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 1.0;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+    color: var(--star);
+    position: relative;
+    z-index: 2;
+  }
+  .hero-title em{
+    font-style: italic;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--plasma) 60%, var(--rose) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    display: inline-block;
+  }
+  .hero-title em::after{
+    content: '';
+    position: absolute;
+    left: 0; bottom: -4px;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan) 20%, var(--plasma) 60%, transparent);
+    opacity: 0.7;
+    animation: scan-line 3s ease-in-out infinite;
+  }
+  @keyframes scan-line{
+    0%,100%{ transform: scaleX(0.3); opacity: 0.3; }
+    50%{ transform: scaleX(1); opacity: 0.8; }
+  }
+
+  .hero-sub{
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dust);
+    margin-bottom: 18px;
+    max-width: 320px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ========== INPUT PANEL ========== */
+  .ask-panel{
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 26px;
+    background: linear-gradient(180deg, rgba(123,97,255,0.06) 0%, rgba(10,14,31,0.4) 100%);
+    position: relative;
+    z-index: 2;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .ask-panel.has-text{
+    border-color: var(--plasma);
+    box-shadow: 0 0 0 4px rgba(123,97,255,0.12), 0 0 30px rgba(123,97,255,0.15);
+  }
+  .ask-panel::before{
+    content: '';
+    position: absolute;
+    top: -1px; left: 16px;
+    width: 40px;
+    height: 1px;
+    background: var(--plasma);
+    box-shadow: 0 0 6px var(--plasma);
+  }
+  .ask-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ask-label::before{
+    content: '▸';
+    color: var(--plasma);
+  }
+  .ask-input{
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--star);
+    resize: none;
+  }
+  .ask-input::placeholder{
+    color: var(--dust-dim);
+    font-style: italic;
+  }
+
+  /* ========== SECTION HEADER ========== */
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .section-title{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--dust);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before{
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .section-meta{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--dust-dim);
+    text-transform: uppercase;
+    transition: color .3s;
+  }
+  .section-meta.highlighted{
+    color: var(--cyan);
+  }
+
+  /* ========== SELECTED PREVIEW ========== */
+  .selection-preview{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    background: rgba(66,232,224,0.05);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity .35s, max-height .35s, margin .35s, padding .35s;
+    padding-top: 0;
+    padding-bottom: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .selection-preview.visible{
+    opacity: 1;
+    max-height: 80px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .selection-preview-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .selection-preview-emojis{
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+  .selection-emoji{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    border: 1px solid var(--line-strong);
+    animation: emoji-pop .4s cubic-bezier(.2,1.6,.3,1) backwards;
+    background: var(--surface);
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+  @keyframes emoji-pop{
+    from{ transform: scale(0); opacity: 0; }
+  }
+  .selection-count{
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--cyan);
+    padding-left: 8px;
+    border-left: 1px solid var(--line-strong);
+    text-shadow: 0 0 12px rgba(66,232,224,0.5);
+  }
+
+  /* ========== CONSTELLATION / CHIPS ========== */
+  .chip-flow{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .chip{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgba(30,36,68,0.5);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    color: var(--star);
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .25s, background .25s, transform .25s;
+  }
+  .chip::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(123,97,255,0.15), transparent 60%);
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+  .chip:hover::before{ opacity: 1; }
+  .chip:active{ transform: scale(0.97); }
+
+  .chip-emoji{
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: radial-gradient(circle, rgba(123,97,255,0.25), rgba(10,14,31,0.2));
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .chip-name{
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    flex: 1;
+    line-height: 1.2;
+  }
+  .chip-check{
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background .25s, border-color .25s, transform .25s;
+  }
+  .chip-check svg{
+    width: 10px; height: 10px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity .25s, transform .25s;
+  }
+
+  .chip.selected{
+    background: linear-gradient(135deg, rgba(123,97,255,0.25), rgba(66,232,224,0.15));
+    border-color: var(--plasma);
+    box-shadow: 0 0 0 1px var(--plasma), 0 0 24px rgba(123,97,255,0.35);
+  }
+  .chip.selected .chip-emoji{
+    transform: scale(1.08);
+    box-shadow: 0 0 16px rgba(123,97,255,0.5);
+    border-color: var(--plasma);
+  }
+  .chip.selected .chip-check{
+    background: var(--cyan);
+    border-color: var(--cyan);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .chip.selected .chip-check svg{
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ========== MINI DISCLAIMER ========== */
+  .mini-disclaimer{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    line-height: 1.5;
+    color: var(--dust-dim);
+    letter-spacing: 0.05em;
+    padding: 8px 10px;
+    border-left: 2px solid var(--plasma-dim);
+    background: rgba(123,97,255,0.05);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ========== ANALYZE BUTTON ========== */
+  .analyze{
+    position: absolute;
+    left: 22px; right: 22px;
+    bottom: 22px;
+    height: 60px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--plasma) 0%, var(--plasma-dim) 100%);
+    color: var(--star);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 0 24px;
+    transition: transform .2s, box-shadow .3s, opacity .3s, filter .3s;
+    box-shadow:
+      0 10px 30px rgba(123,97,255,0.35),
+      0 0 0 1px rgba(123,97,255,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.15);
+    z-index: 10;
+    overflow: hidden;
+  }
+  .analyze::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    50%{ transform: translateX(100%); }
+    100%{ transform: translateX(100%); }
+  }
+  .analyze:disabled{
+    opacity: 0.4;
+    filter: grayscale(0.5);
+    cursor: not-allowed;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  }
+  .analyze:not(:disabled):active{ transform: translateY(1px); }
+  .analyze-label{
+    display: flex; align-items: center; gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .analyze-arrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    transition: transform .3s;
+  }
+  .analyze:not(:disabled):hover .analyze-arrow{ transform: translateX(4px); }
+  .count{
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ========== RESULT VIEW ========== */
+  .result-header{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .back-btn{
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: rgba(30,36,68,0.6);
+    color: var(--star);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s;
+  }
+  .back-btn:hover{
+    background: rgba(123,97,255,0.15);
+    border-color: var(--plasma);
+  }
+  .result-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-label::before{
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--mint);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--mint);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .diagnosis-card{
+    --dx-color: #7B61FF;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    padding: 16px 16px;
+    margin-bottom: 16px;
+    background:
+      linear-gradient(135deg, rgba(30,36,68,0.8), rgba(10,14,31,0.6));
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .diagnosis-card::before{
+    content: '';
+    position: absolute;
+    top: -50%; right: -30%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--dx-color) 0%, transparent 70%);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .diagnosis-card::after{
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--dx-color), transparent);
+    opacity: 0.6;
+  }
+
+  .dx-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dust);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .dx-label-mark{
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dx-color);
+    box-shadow: 0 0 10px var(--dx-color);
+  }
+  .dx-name{
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 23px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--star);
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .dx-name em{
+    font-style: italic;
+    color: var(--dx-color);
+  }
+  .dx-desc{
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--dust);
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .meter{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .meter-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dust-dim);
+    white-space: nowrap;
+  }
+  .meter-bar{
+    flex: 1;
+    height: 4px;
+    background: rgba(184,192,224,0.1);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .meter-fill{
+    height: 100%;
+    width: 0;
+    background: var(--dx-color);
+    border-radius: 100px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 12px var(--dx-color);
+  }
+  .meter-value{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--star);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .rec-section-title{
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--star);
+    margin: 0 0 10px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rec-section-title::before{
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .rec-section-title em{
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  .med-row{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .med-card{
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    background: rgba(30,36,68,0.5);
+    transition: transform .3s, border-color .3s;
+  }
+  .med-card:hover{
+    transform: translateY(-2px);
+    border-color: var(--plasma);
+  }
+  .med-pill{
+    width: 32px; height: 32px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    background: radial-gradient(circle, rgba(123,97,255,0.3), rgba(10,14,31,0.3));
+    border: 1px solid var(--line-strong);
+  }
+  .med-name{
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--star);
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+  .med-type{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dust-dim);
+  }
+
+  .rec-list{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .rec-item{
+    display: flex;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: rgba(30,36,68,0.4);
+    transition: border-color .25s, background .25s;
+  }
+  .rec-item:hover{
+    border-color: var(--plasma-dim);
+    background: rgba(123,97,255,0.08);
+  }
+  .rec-icon{
+    width: 30px; height: 30px;
+    background: radial-gradient(circle, rgba(66,232,224,0.2), rgba(10,14,31,0.3));
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .rec-content{ flex: 1; }
+  .rec-title{
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--star);
+    margin-bottom: 1px;
+    line-height: 1.25;
+  }
+  .rec-body{
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--dust);
+  }
+
+  .disclaimer{
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255,94,91,0.3);
+    border-radius: 12px;
+    background: rgba(255,94,91,0.06);
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--dust);
+    position: relative;
+    z-index: 2;
+  }
+  .disclaimer-icon{
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--crimson);
+    color: var(--star);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(255,94,91,0.4);
+  }
+  .disclaimer strong{
+    color: var(--star);
+    font-weight: 600;
+  }
+
+  /* ========== LOADING ========== */
+  .loading-overlay{
+    position: absolute;
+    inset: 0;
+    background: rgba(5,6,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .loading-overlay.active{ opacity: 1; pointer-events: auto; }
+  .loading-orb{
+    width: 80px; height: 80px;
+    position: relative;
+  }
+  .loading-orb svg{
+    width: 100%;
+    height: 100%;
+    animation: orb-spin 4s linear infinite;
+  }
+  @keyframes orb-spin{
+    to{ transform: rotate(360deg); }
+  }
+  .loading-orb .core{
+    animation: core-pulse 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes core-pulse{
+    0%,100%{ r: 4; opacity: 0.8; }
+    50%{ r: 6; opacity: 1; }
+  }
+  .loading-text{
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--dust);
+    letter-spacing: 0.02em;
+  }
+  .loading-sub{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <!-- VIEW 1: SYMPTOMS -->
+    <section class="view active" id="view-symptoms">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring-2"></div>
+      <div class="nebula-glow"></div>
+
+      <svg class="constellation" viewBox="0 0 80 80">
+        <line x1="15" y1="15" x2="45" y2="30"/>
+        <line x1="45" y1="30" x2="70" y2="20"/>
+        <line x1="45" y1="30" x2="35" y2="60"/>
+        <circle cx="15" cy="15" r="2"/>
+        <circle cx="45" cy="30" r="2"/>
+        <circle cx="70" cy="20" r="2"/>
+        <circle cx="35" cy="60" r="2"/>
+      </svg>
+
+      <div class="view-scroll">
+
+        <div class="hud fade-up">
+          <div class="hud-id">OBS · 001</div>
+          <div class="hud-coord" id="currentDate">—</div>
+        </div>
+
+        <div class="mission-tag fade-up d1">
+          <span class="mission-tag-dot"></span>
+          <span>Mission · Assessment</span>
+        </div>
+        <h1 class="hero-title fade-up d2">
+          Tell us<br>
+          what's <em>bothering</em><br>
+          you today
+        </h1>
+        <p class="hero-sub fade-up d3">Describe how you feel in your own words, or tap the symptoms that apply to get a preliminary assessment.</p>
+
+        <div class="section-head fade-up d4">
+          <h2 class="section-title">Symptoms</h2>
+          <span class="section-meta" id="counter">0 selected</span>
+        </div>
+
+        <div class="selection-preview" id="selectionPreview">
+          <span class="selection-preview-label">Active<br>signals</span>
+          <div class="selection-preview-emojis" id="previewEmojis"></div>
+          <span class="selection-count" id="previewCount">0</span>
+        </div>
+
+        <div class="chip-flow" id="chipGrid">
+          <button class="chip" data-id="sneezing" data-emoji="🤧">
+            <div class="chip-emoji">🤧</div>
+            <div class="chip-name">Sneezing</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="itching" data-emoji="✋">
+            <div class="chip-emoji">✋</div>
+            <div class="chip-name">Itchy skin</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="runny" data-emoji="💧">
+            <div class="chip-emoji">💧</div>
+            <div class="chip-name">Runny nose</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="eyes" data-emoji="👁️">
+            <div class="chip-emoji">👁️</div>
+            <div class="chip-name">Watery eyes</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="rash" data-emoji="🌸">
+            <div class="chip-emoji">🌸</div>
+            <div class="chip-name">Rash</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="cough" data-emoji="🫁">
+            <div class="chip-emoji">🫁</div>
+            <div class="chip-name">Cough</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="swelling" data-emoji="🎈">
+            <div class="chip-emoji">🎈</div>
+            <div class="chip-name">Swelling</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+          <button class="chip" data-id="breath" data-emoji="🌬️">
+            <div class="chip-emoji">🌬️</div>
+            <div class="chip-name">Short of breath</div>
+            <div class="chip-check">
+              <svg viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" stroke="#05060F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </button>
+        </div>
+
+        <div class="mini-disclaimer fade-up d5">
+          &gt; This tool provides a preliminary assessment and does not replace a medical consultation. If symptoms persist, please see a doctor.
+        </div>
+
+      </div>
+
+      <button class="analyze" id="analyzeBtn" disabled>
+        <span class="analyze-label">
+          <span>Run analysis</span>
+          <span class="analyze-arrow">→</span>
+        </span>
+        <div class="count" id="btnCount">0</div>
+      </button>
+    </section>
+
+    <!-- VIEW 2: RESULT -->
+    <section class="view" id="view-result">
+      <div class="view-scroll">
+
+        <div class="result-header">
+          <button class="back-btn" id="backBtn">←</button>
+          <div>
+            <div class="result-label">Analysis complete</div>
+          </div>
+        </div>
+
+        <div class="diagnosis-card" id="dxCard">
+          <div class="dx-label">
+            <span class="dx-label-mark"></span>
+            <span>Likely condition</span>
+          </div>
+          <h2 class="dx-name" id="dxName">Seasonal <em>allergic</em> rhinitis</h2>
+          <p class="dx-desc" id="dxDesc">Your symptoms are typical of hay fever — an immune response to airborne pollen.</p>
+
+          <div class="meter">
+            <span class="meter-label">confidence</span>
+            <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+            <span class="meter-value" id="meterValue">—</span>
+          </div>
+        </div>
+
+        <h3 class="rec-section-title"><em>Medication</em> options</h3>
+        <div class="med-row" id="medRow"></div>
+
+        <h3 class="rec-section-title">What to <em>do</em> now</h3>
+        <div class="rec-list" id="recList"></div>
+
+        <div class="disclaimer">
+          <div class="disclaimer-icon">i</div>
+          <div>
+            <strong>Important:</strong> preliminary assessment only — not a medical diagnosis. If you have symptoms, please consult a qualified doctor.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="loading-overlay" id="loading">
+      <div class="loading-orb">
+        <svg viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(123,97,255,0.2)" stroke-width="1"/>
+          <circle cx="40" cy="40" r="20" fill="none" stroke="rgba(66,232,224,0.25)" stroke-width="1"/>
+          <circle class="core" cx="40" cy="10" r="4" fill="#7B61FF"/>
+          <circle class="core" cx="70" cy="40" r="4" fill="#42E8E0"/>
+          <circle class="core" cx="40" cy="70" r="4" fill="#FFB547"/>
+          <circle class="core" cx="10" cy="40" r="4" fill="#FF6B9D"/>
+          <circle cx="40" cy="40" r="3" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="loading-text">Scanning signals…</div>
+      <div class="loading-sub">Processing · Please wait</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const now = new Date();
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const dateStr = `${String(now.getDate()).padStart(2,'0')}.${months[now.getMonth()]}.${now.getFullYear()}`;
+  document.getElementById('currentDate').textContent = dateStr;
+
+  const chips = document.querySelectorAll('.chip');
+  const counter = document.getElementById('counter');
+  const btnCount = document.getElementById('btnCount');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const viewSymptoms = document.getElementById('view-symptoms');
+  const viewResult = document.getElementById('view-result');
+  const backBtn = document.getElementById('backBtn');
+  const loading = document.getElementById('loading');
+  const dxName = document.getElementById('dxName');
+  const dxDesc = document.getElementById('dxDesc');
+  const dxCard = document.getElementById('dxCard');
+  const meterFill = document.getElementById('meterFill');
+  const meterValue = document.getElementById('meterValue');
+  const recList = document.getElementById('recList');
+  const medRow = document.getElementById('medRow');
+  const selectionPreview = document.getElementById('selectionPreview');
+  const previewEmojis = document.getElementById('previewEmojis');
+  const previewCount = document.getElementById('previewCount');
+
+  const selected = new Set();
+
+  const emojiColors = {
+    sneezing: '#FF6B9D',
+    itching: '#6EE7B7',
+    runny: '#42E8E0',
+    eyes: '#7B61FF',
+    rash: '#FF5E5B',
+    cough: '#FFB547',
+    swelling: '#B48CFF',
+    breath: '#FF6B9D',
+  };
+
+  const diagnoses = {
+    hayfever: {
+      name: 'Seasonal <em>allergic</em> rhinitis',
+      desc: 'Your symptoms are typical of hay fever — an immune response to airborne pollen. Most common in spring and summer.',
+      confidence: 82,
+      color: '#6EE7B7',
+      meds: [
+        { icon: '💊', name: 'Antihistamines', type: '2nd generation' },
+        { icon: '💦', name: 'Nasal spray', type: 'Corticosteroid' },
+        { icon: '👁️', name: 'Eye drops', type: 'Anti-allergic' },
+      ],
+      recs: [
+        { icon: '🚿', title: 'Rinse your nose with saline', body: 'Clears pollen and soothes the nasal lining' },
+        { icon: '🪟', title: 'Keep windows closed during the day', body: 'Ventilate after rain or in the evening' },
+        { icon: '🧺', title: 'Change clothes when you come home', body: 'Pollen clings to fabric and hair — take a shower' },
+        { icon: '🩺', title: 'See an allergist', body: 'Skin or blood tests will pinpoint the trigger' },
+      ]
+    },
+    skin: {
+      name: 'Contact <em>dermatitis</em> or hives',
+      desc: 'Itching and rash point to a skin-based allergic reaction. Finding and removing the trigger is key.',
+      confidence: 74,
+      color: '#FF6B9D',
+      meds: [
+        { icon: '💊', name: 'Antihistamines', type: 'Oral' },
+        { icon: '🧴', name: 'Topical creams', type: 'Anti-itch' },
+        { icon: '🌿', name: 'Emollients', type: 'Skin repair' },
+      ],
+      recs: [
+        { icon: '🧊', title: 'Cool compress', body: '10–15 minutes will ease itching and reduce swelling' },
+        { icon: '🧴', title: 'Hypoallergenic moisturizer', body: 'Emollients restore the skin barrier' },
+        { icon: '🚫', title: 'Avoid hot water', body: 'Heat intensifies itching and irritation' },
+        { icon: '📝', title: 'Keep a trigger diary', body: 'Note foods, cosmetics, fabrics — patterns emerge' },
+      ]
+    },
+    respiratory: {
+      name: 'Allergic <em>respiratory</em> reaction',
+      desc: 'Shortness of breath combined with other symptoms warrants attention from a pulmonologist or allergist.',
+      confidence: 79,
+      color: '#42E8E0',
+      meds: [
+        { icon: '💨', name: 'Inhaler', type: 'Bronchodilator' },
+        { icon: '💊', name: 'Antihistamines', type: 'Systemic' },
+        { icon: '🌿', name: 'Humidifier', type: 'Air quality' },
+      ],
+      recs: [
+        { icon: '⚠️', title: 'See a doctor promptly', body: 'Breathing difficulty is a signal not to ignore' },
+        { icon: '🌿', title: 'Avoid known triggers', body: 'Dust, pet dander, strong odors, tobacco smoke' },
+        { icon: '💨', title: 'Clean indoor air', body: 'A HEPA filter reduces airborne allergens' },
+        { icon: '🧘', title: 'Breathing exercises', body: 'Slow, controlled breathing can ease bronchospasm' },
+      ]
+    },
+    anaphylaxis: {
+      name: 'Possible <em>severe</em> reaction',
+      desc: 'Combined swelling, breathing difficulty, and rash may indicate a serious allergic reaction.',
+      confidence: 88,
+      color: '#FF5E5B',
+      meds: [
+        { icon: '💉', name: 'Epinephrine', type: 'If prescribed' },
+        { icon: '💊', name: 'Antihistamines', type: 'Fast-acting' },
+        { icon: '🚑', name: 'Emergency', type: 'Call now' },
+      ],
+      recs: [
+        { icon: '🚨', title: 'Call emergency services', body: 'Swelling with breathing difficulty is urgent' },
+        { icon: '💉', title: 'Use epinephrine auto-injector', body: 'If you have one — use it now' },
+        { icon: '🛋️', title: 'Sit or lie down', body: 'Raise your legs if you feel lightheaded' },
+        { icon: '📞', title: 'Alert someone nearby', body: 'Stay with a person until help arrives' },
+      ]
+    },
+    mild: {
+      name: 'Mild <em>allergic</em> reaction',
+      desc: 'Symptoms are mild but worth monitoring — try to identify a possible trigger.',
+      confidence: 65,
+      color: '#7B61FF',
+      meds: [
+        { icon: '💊', name: 'Antihistamines', type: 'Over the counter' },
+        { icon: '🧴', name: 'Moisturizers', type: 'For the skin' },
+        { icon: '💧', name: 'Saline', type: 'For the nose' },
+      ],
+      recs: [
+        { icon: '👃', title: 'Saline nasal rinse', body: 'Use 2–3 times a day to clear irritants' },
+        { icon: '💊', title: 'Over-the-counter antihistamine', body: 'Second-generation options are non-drowsy' },
+        { icon: '📓', title: 'Find your trigger', body: 'Keep a symptom log for about a week' },
+        { icon: '🥗', title: 'Monitor how you feel', body: 'If it worsens, consult a doctor' },
+      ]
+    }
+  };
+
+  function pickDiagnosis(){
+    const has = id => selected.has(id);
+    if (has('swelling') && has('breath')) return 'anaphylaxis';
+    if (has('breath') || (has('cough') && has('rash'))) return 'respiratory';
+    if (has('rash') || has('itching')) return 'skin';
+    if (has('sneezing') || has('runny') || has('eyes')) return 'hayfever';
+    return 'mild';
+  }
+
+  function updatePreview(){
+    const n = selected.size;
+    previewCount.textContent = n;
+
+    if (n > 0) {
+      selectionPreview.classList.add('visible');
+      previewEmojis.innerHTML = '';
+      selected.forEach(id => {
+        const chip = document.querySelector(`.chip[data-id="${id}"]`);
+        const emoji = chip.dataset.emoji;
+        const color = emojiColors[id];
+        const dot = document.createElement('div');
+        dot.className = 'selection-emoji';
+        dot.style.boxShadow = `0 0 14px ${color}, inset 0 0 8px rgba(0,0,0,0.5)`;
+        dot.style.borderColor = color;
+        dot.textContent = emoji;
+        previewEmojis.appendChild(dot);
+      });
+    } else {
+      selectionPreview.classList.remove('visible');
+    }
+  }
+
+  function updateUI(){
+    const n = selected.size;
+    counter.textContent = n === 1 ? '1 selected' : `${n} selected`;
+    counter.classList.toggle('highlighted', n > 0);
+    btnCount.textContent = n;
+    analyzeBtn.disabled = !(n > 0);
+    updatePreview();
+  }
+
+  chips.forEach(chip => {
+    // mouse tracking glow
+    chip.addEventListener('mousemove', (e) => {
+      const rect = chip.getBoundingClientRect();
+      chip.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      chip.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+
+    chip.addEventListener('click', () => {
+      const id = chip.dataset.id;
+      if (selected.has(id)) {
+        selected.delete(id);
+        chip.classList.remove('selected');
+      } else {
+        selected.add(id);
+        chip.classList.add('selected');
+      }
+      updateUI();
+    });
+  });
+
+  analyzeBtn.addEventListener('click', () => {
+    const key = pickDiagnosis();
+    const dx = diagnoses[key];
+
+    loading.classList.add('active');
+
+    setTimeout(() => {
+      dxName.innerHTML = dx.name;
+      dxDesc.textContent = dx.desc;
+      meterValue.textContent = dx.confidence + '%';
+
+      dxCard.style.setProperty('--dx-color', dx.color);
+
+      medRow.innerHTML = dx.meds.map(m => `
+        <div class="med-card">
+          <div class="med-pill">${m.icon}</div>
+          <div class="med-name">${m.name}</div>
+          <div class="med-type">${m.type}</div>
+        </div>
+      `).join('');
+
+      recList.innerHTML = dx.recs.map(r => `
+        <div class="rec-item">
+          <div class="rec-icon">${r.icon}</div>
+          <div class="rec-content">
+            <div class="rec-title">${r.title}</div>
+            <div class="rec-body">${r.body}</div>
+          </div>
+        </div>
+      `).join('');
+
+      viewSymptoms.classList.remove('active');
+      viewResult.classList.add('active');
+
+      setTimeout(() => {
+        meterFill.style.width = dx.confidence + '%';
+        meterFill.style.background = dx.color;
+        meterFill.style.boxShadow = `0 0 12px ${dx.color}`;
+      }, 300);
+
+      loading.classList.remove('active');
+    }, 900);
+  });
+
+  backBtn.addEventListener('click', () => {
+    viewResult.classList.remove('active');
+    viewSymptoms.classList.add('active');
+    meterFill.style.width = '0';
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
